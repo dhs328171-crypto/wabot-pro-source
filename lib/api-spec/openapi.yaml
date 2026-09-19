@@ -1,0 +1,494 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: WhatsApp Bot Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: bot
+    description: Bot connection
+  - name: messages
+    description: Message management
+  - name: commands
+    description: Auto-reply commands
+  - name: contacts
+    description: Contact management
+  - name: stats
+    description: Statistics and analytics
+  - name: subscription
+    description: Subscription management
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUserResponse"
+
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [bot]
+      summary: Get bot connection status
+      responses:
+        "200":
+          description: Bot status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/connect:
+    post:
+      operationId: connectBot
+      tags: [bot]
+      summary: Start bot connection
+      responses:
+        "200":
+          description: Connection started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /bot/disconnect:
+    post:
+      operationId: disconnectBot
+      tags: [bot]
+      summary: Disconnect bot
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /bot/qr:
+    get:
+      operationId: getBotQr
+      tags: [bot]
+      summary: Get QR code for scanning
+      responses:
+        "200":
+          description: QR code data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QrCodeResponse"
+
+  /messages:
+    get:
+      operationId: getMessages
+      tags: [messages]
+      summary: Get all messages
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagesListResponse"
+
+  /messages/send:
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a WhatsApp message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /commands:
+    get:
+      operationId: getCommands
+      tags: [commands]
+      summary: Get all auto-reply commands
+      responses:
+        "200":
+          description: List of commands
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandsListResponse"
+    post:
+      operationId: createCommand
+      tags: [commands]
+      summary: Create auto-reply command
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommandBody"
+      responses:
+        "201":
+          description: Command created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Command"
+
+  /commands/{id}:
+    put:
+      operationId: updateCommand
+      tags: [commands]
+      summary: Update a command
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommandBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Command"
+    delete:
+      operationId: deleteCommand
+      tags: [commands]
+      summary: Delete a command
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /contacts:
+    get:
+      operationId: getContacts
+      tags: [contacts]
+      summary: Get all contacts
+      responses:
+        "200":
+          description: List of contacts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContactsListResponse"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get bot statistics
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsResponse"
+
+  /subscription:
+    get:
+      operationId: getSubscription
+      tags: [subscription]
+      summary: Get subscription status
+      responses:
+        "200":
+          description: Subscription info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionResponse"
+    post:
+      operationId: createTrialSubscription
+      tags: [subscription]
+      summary: Start free trial
+      responses:
+        "200":
+          description: Trial started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    AuthUserResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: string
+            email:
+              type: string
+              nullable: true
+            firstName:
+              type: string
+              nullable: true
+            lastName:
+              type: string
+              nullable: true
+            profileImageUrl:
+              type: string
+              nullable: true
+            isAdmin:
+              type: boolean
+      required: [user]
+
+    BotStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        phoneNumber:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        state:
+          type: string
+          enum: [disconnected, connecting, connected, qr_pending]
+        qr:
+          type: string
+          nullable: true
+      required: [connected, state]
+
+    QrCodeResponse:
+      type: object
+      properties:
+        qr:
+          type: string
+          nullable: true
+      required: [qr]
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        phoneNumber:
+          type: string
+        contactName:
+          type: string
+          nullable: true
+        direction:
+          type: string
+          enum: [incoming, outgoing]
+        content:
+          type: string
+        isRead:
+          type: boolean
+        timestamp:
+          type: string
+      required: [id, userId, phoneNumber, direction, content, isRead, timestamp]
+
+    MessagesListResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        total:
+          type: integer
+      required: [messages, total]
+
+    SendMessageBody:
+      type: object
+      properties:
+        phoneNumber:
+          type: string
+        message:
+          type: string
+      required: [phoneNumber, message]
+
+    Command:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        trigger:
+          type: string
+        response:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        usageCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, userId, trigger, response, isActive, usageCount, createdAt]
+
+    CommandsListResponse:
+      type: object
+      properties:
+        commands:
+          type: array
+          items:
+            $ref: "#/components/schemas/Command"
+      required: [commands]
+
+    CreateCommandBody:
+      type: object
+      properties:
+        trigger:
+          type: string
+        response:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+      required: [trigger, response]
+
+    Contact:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        phoneNumber:
+          type: string
+        name:
+          type: string
+          nullable: true
+        messageCount:
+          type: integer
+        lastSeen:
+          type: string
+          nullable: true
+      required: [id, userId, phoneNumber, messageCount]
+
+    ContactsListResponse:
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Contact"
+      required: [contacts]
+
+    StatsResponse:
+      type: object
+      properties:
+        totalMessages:
+          type: integer
+        incomingMessages:
+          type: integer
+        outgoingMessages:
+          type: integer
+        totalContacts:
+          type: integer
+        activeCommands:
+          type: integer
+        messagesLast24h:
+          type: integer
+      required: [totalMessages, incomingMessages, outgoingMessages, totalContacts, activeCommands, messagesLast24h]
+
+    SubscriptionResponse:
+      type: object
+      properties:
+        hasSubscription:
+          type: boolean
+        isActive:
+          type: boolean
+        plan:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        trialEndsAt:
+          type: string
+          nullable: true
+        expiresAt:
+          type: string
+          nullable: true
+        daysLeft:
+          type: integer
+          nullable: true
+      required: [hasSubscription, isActive]

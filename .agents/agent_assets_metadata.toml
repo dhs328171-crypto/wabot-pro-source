@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "afRAr05GJwSH6sNqkuRQY"
+uri = "file://شرح-WaBot-Pro.md"
+type = "text"
+title = "دليل WaBot Pro الكامل — Zero"
